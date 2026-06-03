@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Money">
+<meta name="theme-color" content="#ffffff">
+<title>My Money</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f7f7f5;
+  --surface:#ffffff;
+  --surface2:#f2f2f0;
+  --border:#e8e8e5;
+  --border2:#d0d0cc;
+  --text:#1a1a1a;
+  --text2:#4a4a4a;
+  --text3:#9b9b9b;
+  --blue:#2563eb;
+  --blue-bg:#eff4ff;
+  --blue-border:#bdd0ff;
+  --green:#16a34a;
+  --green-bg:#f0fdf4;
+  --green-border:#bbf7d0;
+  --red:#dc2626;
+  --red-bg:#fef2f2;
+  --red-border:#fecaca;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+  --amber-border:#fde68a;
+  --purple:#7c3aed;
+  --purple-bg:#f5f3ff;
+  --purple-border:#ddd6fe;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,'SF Pro Text',BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding-bottom:32px}
+.app{max-width:430px;margin:0 auto}
+
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 20px 0;position:sticky;top:0;z-index:50}
+.nav-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}
+.nav-title{font-size:20px;font-weight:700;letter-spacing:-0.3px}
+.nav-edit{background:var(--blue);color:#fff;border:none;border-radius:20px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.nav-tabs{display:flex}
+.tab-btn{flex:1;padding:10px 0;font-size:13px;font-weight:600;color:var(--text3);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit;transition:all 0.15s}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+.hero{padding:24px 20px 16px;text-align:center}
+.hero-eyebrow{font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.hero-number{font-size:52px;font-weight:800;letter-spacing:-2px;line-height:1}
+.hero-number.positive{color:var(--green)}
+.hero-number.negative{color:var(--red)}
+.hero-sub{font-size:13px;color:var(--text3);margin-top:6px}
+
+.stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 20px 16px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.stat-label{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.stat-value{font-size:20px;font-weight:700;letter-spacing:-0.3px}
+.stat-value.green{color:var(--green)}
+.stat-value.red{color:var(--red)}
+.stat-value.blue{color:var(--blue)}
+
+.section{padding:0 20px;margin-bottom:20px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-title{font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3)}
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+
+.acct-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.acct-row:last-child{border-bottom:none}
+.acct-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.acct-icon.bank{background:var(--blue-bg)}
+.acct-icon.savings{background:var(--green-bg)}
+.acct-icon.card{background:var(--surface2)}
+.acct-body{flex:1;min-width:0}
+.acct-name{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-meta{font-size:12px;color:var(--text3);margin-top:1px}
+.acct-right{text-align:right;flex-shrink:0}
+.acct-amount{font-size:15px;font-weight:700}
+.acct-amount.pos{color:var(--text)}
+.acct-amount.neg{color:var(--red)}
+.acct-limit{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* OVERVIEW GOALS PREVIEW */
+.goals-preview-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.goals-preview-header{padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.goals-preview-title{font-size:14px;font-weight:700;color:var(--text)}
+.goals-preview-link{font-size:13px;font-weight:600;color:var(--blue);background:none;border:none;cursor:pointer;font-family:inherit}
+.gprow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.gprow:last-child{border-bottom:none}
+.gp-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.gp-body{flex:1;min-width:0}
+.gp-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.gp-right{text-align:right;flex-shrink:0}
+.gp-after{font-size:14px;font-weight:700}
+.gp-after.ok{color:var(--green)}
+.gp-after.warn{color:var(--amber)}
+.gp-after.no{color:var(--red)}
+.gp-label{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* leftover bar */
+.leftover-bar-wrap{padding:0 16px 14px}
+.leftover-bar-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px}
+.leftover-bar-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.leftover-bar-fill{height:100%;border-radius:3px;transition:width 0.4s}
+
+/* GOAL CARDS (goals tab) */
+.goal-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.goal-card-head{padding:16px 16px 12px}
+.goal-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.goal-name{font-size:16px;font-weight:700}
+.goal-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;letter-spacing:0.04em}
+.goal-badge.done{background:var(--green-bg);color:var(--green)}
+.goal-badge.afford{background:var(--amber-bg);color:var(--amber)}
+.goal-badge.saving{background:var(--blue-bg);color:var(--blue)}
+.goal-progress-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px}
+.goal-progress-row strong{color:var(--text);font-weight:600}
+.goal-track{height:10px;background:var(--border);border-radius:5px;overflow:hidden;margin-bottom:14px}
+.goal-fill{height:100%;border-radius:5px;transition:width 0.5s;background:var(--blue)}
+.goal-fill.done{background:var(--green)}
+.goal-fill.afford{background:var(--amber)}
+
+/* goal impact panel */
+.goal-impact{background:var(--surface2);border-top:1px solid var(--border);padding:14px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.impact-cell{}
+.impact-label{font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.impact-val{font-size:17px;font-weight:700;letter-spacing:-0.3px}
+.impact-val.green{color:var(--green)}
+.impact-val.red{color:var(--red)}
+.impact-val.amber{color:var(--amber)}
+.impact-val.blue{color:var(--blue)}
+.impact-note{font-size:11px;color:var(--text3);margin-top:2px}
+
+.goal-actions{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px}
+.goal-action-btn{flex:1;padding:9px;border-radius:10px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2)}
+.goal-action-btn:active{background:var(--surface2)}
+.goal-action-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.add-goal-btn{width:100%;background:none;border:1.5px dashed var(--border2);border-radius:14px;padding:14px;font-size:14px;font-weight:600;color:var(--text3);cursor:pointer;font-family:inherit;margin-top:2px}
+.add-goal-btn:active{background:var(--surface2)}
+
+/* CARDS TAB */
+.card-detail{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:10px;overflow:hidden}
+
+/* MODALS */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:flex-end}
+.modal-wrap.open{display:flex}
+.modal{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-height:88vh;overflow-y:auto;padding:0 0 max(24px,env(safe-area-inset-bottom))}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 0}
+.modal-head{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.modal-title{font-size:18px;font-weight:700}
+.modal-body{padding:20px}
+.field{margin-bottom:16px}
+.field-label{font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:16px;color:var(--text);font-family:inherit;outline:none;-webkit-appearance:none}
+.field input:focus{border-color:var(--blue)}
+.field-row{display:flex;gap:8px}
+.field-row .field{flex:1;margin-bottom:0}
+.card-entry{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+.entry-label{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:4px;letter-spacing:0.06em;text-transform:uppercase}
+.entry-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:15px;color:var(--text);font-family:inherit;outline:none}
+.entry-input:focus{border-color:var(--blue)}
+.del-btn{width:36px;height:36px;border-radius:8px;background:var(--red-bg);border:1px solid var(--red-border);color:var(--red);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:flex-end}
+.add-btn{width:100%;background:none;border:1.5px dashed var(--border2);border-radius:10px;padding:11px;font-size:13px;font-weight:600;color:var(--text3);cursor:pointer;font-family:inherit;margin-top:4px}
+.save-btn{width:100%;background:var(--blue);border:none;border-radius:14px;padding:15px;color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:20px}
+.save-btn:active{opacity:0.85}
+
+/* edit goal modal */
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="nav">
+    <div class="nav-top">
+      <span class="nav-title">My Money</span>
+      <button class="nav-edit" onclick="openModal('accounts')">Edit accounts</button>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="tabOverview" onclick="showTab('overview',this)">Overview</button>
+      <button class="tab-btn" id="tabCards" onclick="showTab('cards',this)">Cards</button>
+      <button class="tab-btn" id="tabGoals" onclick="showTab('goals',this)">Goals</button>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview">
+    <div class="hero">
+      <div class="hero-eyebrow">Actually available</div>
+      <div class="hero-number" id="heroNum">$0</div>
+      <div class="hero-sub" id="heroSub">checking + savings − card balances</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label">Total cash</div>
+        <div class="stat-value blue" id="statCash">$0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Card debt</div>
+        <div class="stat-value red" id="statDebt">$0</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span class="section-title">Accounts</span></div>
+      <div class="section-card" id="accountsList"></div>
+    </div>
+
+    <div class="section" id="goalsPreviewSection">
+      <div class="section-header">
+        <span class="section-title">Goals impact</span>
+        <button class="goals-preview-link" onclick="showTab('goals',document.getElementById('tabGoals'))">See all</button>
+      </div>
+      <div id="goalsPreviewList"></div>
+    </div>
+  </div>
+
+  <!-- CARDS -->
+  <div id="tab-cards" style="display:none">
+    <div style="padding:20px 20px 8px"><div style="font-size:13px;color:var(--text3)">Credit utilization across all cards</div></div>
+    <div class="section" style="padding-top:8px"><div id="cardsList"></div></div>
+  </div>
+
+  <!-- GOALS -->
+  <div id="tab-goals" style="display:none">
+    <div style="padding:20px 20px 8px"><div style="font-size:13px;color:var(--text3)">How your goals stack up against what you actually have</div></div>
+    <div class="section" style="padding-top:8px">
+      <div id="goalsList"></div>
+      <button class="add-goal-btn" onclick="openModal('addGoal')">+ Add a goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Accounts Modal -->
+<div class="modal-wrap" id="accountsModal" onclick="closeIfBg(event,'accountsModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head"><div class="modal-title">Edit accounts</div></div>
+    <div class="modal-body">
+      <div class="field"><div class="field-label">Checking balance</div><input type="number" id="inChecking" placeholder="0.00" inputmode="decimal"></div>
+      <div class="field"><div class="field-label">Savings balance</div><input type="number" id="inSavings" placeholder="0.00" inputmode="decimal"></div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:10px">Credit cards</div>
+      <div id="cardInputs"></div>
+      <button class="add-btn" onclick="addCardField()">+ Add card</button>
+      <button class="save-btn" onclick="saveAccounts()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Goal Modal -->
+<div class="modal-wrap" id="addGoalModal" onclick="closeIfBg(event,'addGoalModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head"><div class="modal-title">Add a goal</div></div>
+    <div class="modal-body">
+      <div class="field"><div class="field-label">What are you saving for?</div><input type="text" id="inGoalName" placeholder="e.g. New sneakers, PS5…"></div>
+      <div class="field-row">
+        <div class="field"><div class="field-label">Price / target</div><input type="number" id="inGoalTarget" placeholder="0.00" inputmode="decimal"></div>
+        <div class="field"><div class="field-label">Already saved</div><input type="number" id="inGoalSaved" placeholder="0.00" inputmode="decimal"></div>
+      </div>
+      <button class="save-btn" onclick="saveGoal()">Add goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Goal Modal -->
+<div class="modal-wrap" id="editGoalModal" onclick="closeIfBg(event,'editGoalModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head"><div class="modal-title">Edit goal</div></div>
+    <div class="modal-body">
+      <input type="hidden" id="editGoalIdx">
+      <div class="field"><div class="field-label">Goal name</div><input type="text" id="editGoalName" placeholder="What are you saving for?"></div>
+      <div class="field-row">
+        <div class="field"><div class="field-label">Price / target</div><input type="number" id="editGoalTarget" placeholder="0.00" inputmode="decimal"></div>
+        <div class="field"><div class="field-label">Already saved</div><input type="number" id="editGoalSaved" placeholder="0.00" inputmode="decimal"></div>
+      </div>
+      <button class="save-btn" onclick="updateGoal()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY='mymoney_v3';
+let S={checking:600,savings:0,cards:[{name:'Discover',balance:20,limit:1000},{name:'AMEX',balance:95,limit:2000},{name:'Capital One',balance:150,limit:1500}],goals:[]};
+
+function load(){try{const d=localStorage.getItem(KEY);if(d)S=JSON.parse(d)}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function fmt(n){const a=Math.abs(n);return(n<0?'−':'')+'\$'+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtS(n){return'\$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function totalDebt(){return S.cards.reduce((t,c)=>t+(parseFloat(c.balance)||0),0)}
+function totalCash(){return(parseFloat(S.checking)||0)+(parseFloat(S.savings)||0)}
+function realMoney(){return totalCash()-totalDebt()}
+
+// goal emoji based on name keywords
+function goalEmoji(name){
+  const n=(name||'').toLowerCase();
+  if(/shoe|sneak|boot|air/.test(n))return'👟';
+  if(/phone|iphone|android|pixel/.test(n))return'📱';
+  if(/ps5|playstation|xbox|nintendo|gaming|game/.test(n))return'🎮';
+  if(/car|truck|vehicle|auto/.test(n))return'🚗';
+  if(/trip|travel|flight|vacation|hotel/.test(n))return'✈️';
+  if(/laptop|mac|computer|pc/.test(n))return'💻';
+  if(/tv|television/.test(n))return'📺';
+  if(/watch|rolex|apple watch/.test(n))return'⌚';
+  if(/clothes|shirt|jacket|dress|fit/.test(n))return'👕';
+  if(/bag|purse|backpack/.test(n))return'👜';
+  if(/ring|jewelry|necklace/.test(n))return'💍';
+  return'🎯';
+}
+
+function render(){
+  const real=realMoney();
+  const cash=totalCash();
+  const debt=totalDebt();
+  const isNeg=real<0;
+
+  const hero=document.getElementById('heroNum');
+  hero.textContent=fmt(real);
+  hero.className='hero-number '+(isNeg?'negative':'positive');
+  document.getElementById('heroSub').textContent=fmt(cash)+' cash − '+fmt(debt)+' owed';
+  document.getElementById('statCash').textContent=fmt(cash);
+  document.getElementById('statDebt').textContent=fmt(debt);
+
+  // accounts
+  let al='';
+  al+=`<div class="acct-row"><div class="acct-icon bank">🏦</div><div class="acct-body"><div class="acct-name">Checking</div><div class="acct-meta">Primary account</div></div><div class="acct-right"><div class="acct-amount pos">${fmt(S.checking||0)}</div></div></div>`;
+  al+=`<div class="acct-row"><div class="acct-icon savings">💰</div><div class="acct-body"><div class="acct-name">Savings</div><div class="acct-meta">Savings account</div></div><div class="acct-right"><div class="acct-amount pos">${fmt(S.savings||0)}</div></div></div>`;
+  S.cards.forEach(c=>{
+    const bal=parseFloat(c.balance)||0;
+    const lim=parseFloat(c.limit)||0;
+    const pctText=lim>0?((bal/lim)*100).toFixed(0)+'% utilized':'Credit card';
+    al+=`<div class="acct-row"><div class="acct-icon card">💳</div><div class="acct-body"><div class="acct-name">${esc(c.name)}</div><div class="acct-meta">${pctText}</div></div><div class="acct-right"><div class="acct-amount neg">−${fmt(bal)}</div>${lim>0?'<div class="acct-limit">of '+fmtS(lim)+' limit</div>':''}</div></div>`;
+  });
+  document.getElementById('accountsList').innerHTML=al;
+
+  // goals preview on overview
+  const gpSection=document.getElementById('goalsPreviewSection');
+  const gpList=document.getElementById('goalsPreviewList');
+  if(S.goals.length===0){
+    gpSection.style.display='none';
+  } else {
+    gpSection.style.display='block';
+    let gp='<div class="goals-preview-card"><div class="goals-preview-header"><span class="goals-preview-title">If you bought everything</span></div>';
+
+    // cumulative scenario
+    const totalGoalCost = S.goals.reduce((t,g)=>t+(parseFloat(g.target)||0),0);
+    const totalAlreadySaved = S.goals.reduce((t,g)=>t+(parseFloat(g.saved)||0),0);
+    const totalStillNeed = Math.max(0, totalGoalCost - totalAlreadySaved);
+    const afterAll = real - totalStillNeed;
+
+    // individual rows
+    S.goals.forEach((g,i)=>{
+      const target=parseFloat(g.target)||0;
+      const saved=parseFloat(g.saved)||0;
+      const need=Math.max(0,target-saved);
+      const after=real-need;
+      const canAfford=after>=0;
+      const isDone=saved>=target;
+      let afterClass=after>=100?'ok':after>=0?'warn':'no';
+      if(isDone)afterClass='ok';
+      const emoji=goalEmoji(g.name);
+      const pct=target>0?Math.min(100,(saved/target)*100):100;
+      const barColor=isDone?'var(--green)':canAfford?'var(--amber)':'var(--red)';
+
+      gp+=`<div>
+        <div class="gprow">
+          <div class="gp-icon" style="background:${isDone?'var(--green-bg)':canAfford?'var(--amber-bg)':'var(--red-bg)'}">${emoji}</div>
+          <div class="gp-body">
+            <div class="gp-name">${esc(g.name)}</div>
+            <div class="gp-sub">${isDone?'Already saved':'Need '+fmt(need)}</div>
+          </div>
+          <div class="gp-right">
+            <div class="gp-after ${afterClass}">${isDone?fmt(real):fmt(after)}</div>
+            <div class="gp-label">${isDone?'no change':'left after'}</div>
+          </div>
+        </div>
+        <div class="leftover-bar-wrap">
+          <div class="leftover-bar-label">
+            <span>saved ${fmtS(saved)}</span><span>goal ${fmtS(target)}</span>
+          </div>
+          <div class="leftover-bar-track">
+            <div class="leftover-bar-fill" style="width:${pct.toFixed(1)}%;background:${barColor}"></div>
+          </div>
+        </div>
+      </div>`;
+    });
+
+    // all goals total row
+    if(S.goals.length>1){
+      const afterAllClass=afterAll>=100?'ok':afterAll>=0?'warn':'no';
+      gp+=`<div style="background:var(--surface2);padding:12px 16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Buy everything</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:1px">Total cost: ${fmt(totalGoalCost)}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:17px;font-weight:800;color:${afterAll>=0?'var(--green)':'var(--red)'}">${fmt(afterAll)}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:1px">left over</div>
+        </div>
+      </div>`;
+    }
+
+    gp+='</div>';
+    gpList.innerHTML=gp;
+  }
+
+  // cards tab
+  let cl='';
+  if(S.cards.length===0){
+    cl='<div style="padding:24px;text-align:center;color:var(--text3);font-size:14px">No cards added yet</div>';
+  } else {
+    S.cards.forEach(c=>{
+      const bal=parseFloat(c.balance)||0;
+      const lim=parseFloat(c.limit)||0;
+      const avail=lim>0?lim-bal:null;
+      const pct=lim>0?Math.min(100,(bal/lim)*100):0;
+      const barColor=pct>=75?'var(--red)':pct>=40?'var(--amber)':'var(--green)';
+      cl+=`<div class="card-detail">
+        <div class="acct-row" style="border-bottom:${lim>0?'1px solid var(--border)':'none'}">
+          <div class="acct-icon card">💳</div>
+          <div class="acct-body"><div class="acct-name">${esc(c.name)}</div><div class="acct-meta">${lim>0?pct.toFixed(0)+'% utilized':''}</div></div>
+          <div class="acct-right">
+            <div class="acct-amount neg">−${fmt(bal)}</div>
+            ${lim>0?'<div class="acct-limit">'+fmt(avail)+' available</div>':''}
+          </div>
+        </div>
+        ${lim>0?`<div style="padding:10px 16px 14px">
+          <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:6px">
+            <div style="height:100%;width:${pct.toFixed(1)}%;border-radius:4px;background:${barColor}"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3)">
+            <span>${fmt(bal)} owed</span><span>${fmtS(lim)} limit</span>
+          </div>
+        </div>`:''}
+      </div>`;
+    });
+  }
+  document.getElementById('cardsList').innerHTML=cl;
+
+  // goals tab — full detail
+  let gl='';
+  if(S.goals.length===0){
+    gl='<div style="text-align:center;padding:32px 20px;color:var(--text3)"><div style="font-size:32px;margin-bottom:12px">🎯</div><div style="font-size:15px;font-weight:600;margin-bottom:6px;color:var(--text)">No goals yet</div><div style="font-size:14px">Add something you\'re saving toward</div></div>';
+  }
+  S.goals.forEach((g,i)=>{
+    const target=parseFloat(g.target)||0;
+    const saved=parseFloat(g.saved)||0;
+    const need=Math.max(0,target-saved);
+    const pct=target>0?Math.min(100,(saved/target)*100):100;
+    const after=real-need;
+    const isDone=saved>=target;
+    const canAfford=!isDone&&after>=0;
+    const emoji=goalEmoji(g.name);
+
+    let badge,badgeClass,fillClass;
+    if(isDone){badge='Goal reached!';badgeClass='done';fillClass='done';}
+    else if(canAfford){badge='Can afford now';badgeClass='afford';fillClass='afford';}
+    else{badge='Saving';badgeClass='saving';fillClass='';}
+
+    // how many weeks/months to save (rough — if 0 right now, skip)
+    const perWeek=50; // placeholder assumption
+    const weeksNeeded=need>0?Math.ceil(need/perWeek):0;
+
+    gl+=`<div class="goal-card">
+      <div class="goal-card-head">
+        <div class="goal-top">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:26px">${emoji}</div>
+            <div class="goal-name">${esc(g.name)}</div>
+          </div>
+          <span class="goal-badge ${badgeClass}">${badge}</span>
+        </div>
+        <div class="goal-progress-row">
+          <span>Saved: <strong>${fmt(saved)}</strong></span>
+          <span>Goal: <strong>${fmt(target)}</strong></span>
+        </div>
+        <div class="goal-track">
+          <div class="goal-fill ${fillClass}" style="width:${pct.toFixed(1)}%"></div>
+        </div>
+      </div>
+      <div class="goal-impact">
+        <div class="impact-cell">
+          <div class="impact-label">You have now</div>
+          <div class="impact-val blue">${fmt(real)}</div>
+          <div class="impact-note">available balance</div>
+        </div>
+        <div class="impact-cell">
+          <div class="impact-label">After buying</div>
+          <div class="impact-val ${isDone?'green':after>=100?'green':after>=0?'amber':'red'}">${isDone?fmt(real):fmt(after)}</div>
+          <div class="impact-note">${isDone?'already covered':need>0?'need '+fmt(need)+' more':'no extra needed'}</div>
+        </div>
+        ${!isDone&&need>0?`<div class="impact-cell" style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:10px;margin-top:2px">
+          <div class="impact-label">Still needed</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:4px">
+            <div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:${pct.toFixed(1)}%;border-radius:3px;background:${canAfford?'var(--amber)':'var(--blue)'}"></div>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap">${fmt(need)} to go</div>
+          </div>
+          ${canAfford?'<div style="font-size:12px;color:var(--amber);font-weight:600;margin-top:6px">⚡ You can afford this right now</div>':''}
+        </div>`:''}
+        ${isDone?`<div class="impact-cell" style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:10px;margin-top:2px">
+          <div style="font-size:13px;font-weight:600;color:var(--green)">🎉 You've saved enough — go get it!</div>
+        </div>`:''}
+      </div>
+      <div class="goal-actions">
+        <button class="goal-action-btn" onclick="openEditGoal(${i})">Edit</button>
+        <button class="goal-action-btn" onclick="deleteGoal(${i})" style="color:var(--red);border-color:var(--red-border)">Delete</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('goalsList').innerHTML=gl;
+}
+
+function showTab(id,btn){
+  ['overview','cards','goals'].forEach(t=>document.getElementById('tab-'+t).style.display=t===id?'block':'none');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function openModal(type){
+  if(type==='accounts'){
+    document.getElementById('inChecking').value=S.checking||'';
+    document.getElementById('inSavings').value=S.savings||'';
+    renderCardInputs();
+    document.getElementById('accountsModal').classList.add('open');
+  } else if(type==='addGoal'){
+    document.getElementById('inGoalName').value='';
+    document.getElementById('inGoalTarget').value='';
+    document.getElementById('inGoalSaved').value='';
+    document.getElementById('addGoalModal').classList.add('open');
+  }
+}
+
+function closeIfBg(e,id){if(e.target===document.getElementById(id))document.getElementById(id).classList.remove('open')}
+
+function renderCardInputs(){
+  document.getElementById('cardInputs').innerHTML=S.cards.map((c,i)=>`
+    <div class="card-entry">
+      <div style="display:flex;gap:8px;margin-bottom:8px;align-items:flex-end">
+        <div style="flex:1"><div class="entry-label">Card name</div><input class="entry-input" type="text" value="${esc(c.name)}" placeholder="Card name" oninput="S.cards[${i}].name=this.value"></div>
+        <button class="del-btn" onclick="removeCard(${i})">×</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1"><div class="entry-label">Balance owed</div><input class="entry-input" type="number" value="${c.balance||''}" placeholder="0.00" inputmode="decimal" oninput="S.cards[${i}].balance=parseFloat(this.value)||0"></div>
+        <div style="flex:1"><div class="entry-label">Credit limit</div><input class="entry-input" type="number" value="${c.limit||''}" placeholder="optional" inputmode="decimal" oninput="S.cards[${i}].limit=parseFloat(this.value)||0"></div>
+      </div>
+    </div>`).join('');
+}
+
+function addCardField(){S.cards.push({name:'',balance:0,limit:0});renderCardInputs();setTimeout(()=>{const ns=document.querySelectorAll('.card-entry input[type=text]');if(ns.length)ns[ns.length-1].focus()},50)}
+function removeCard(i){S.cards.splice(i,1);renderCardInputs()}
+
+function saveAccounts(){
+  S.checking=parseFloat(document.getElementById('inChecking').value)||0;
+  S.savings=parseFloat(document.getElementById('inSavings').value)||0;
+  persist();
+  document.getElementById('accountsModal').classList.remove('open');
+  render();
+}
+
+function saveGoal(){
+  const name=document.getElementById('inGoalName').value.trim();
+  const target=parseFloat(document.getElementById('inGoalTarget').value)||0;
+  const saved=parseFloat(document.getElementById('inGoalSaved').value)||0;
+  if(!name||!target)return;
+  S.goals.push({name,target,saved});
+  persist();
+  document.getElementById('addGoalModal').classList.remove('open');
+  render();
+  showTab('goals',document.getElementById('tabGoals'));
+}
+
+function openEditGoal(i){
+  const g=S.goals[i];
+  document.getElementById('editGoalIdx').value=i;
+  document.getElementById('editGoalName').value=g.name;
+  document.getElementById('editGoalTarget').value=g.target;
+  document.getElementById('editGoalSaved').value=g.saved||0;
+  document.getElementById('editGoalModal').classList.add('open');
+}
+
+function updateGoal(){
+  const i=parseInt(document.getElementById('editGoalIdx').value);
+  S.goals[i]={
+    name:document.getElementById('editGoalName').value.trim()||S.goals[i].name,
+    target:parseFloat(document.getElementById('editGoalTarget').value)||S.goals[i].target,
+    saved:parseFloat(document.getElementById('editGoalSaved').value)||0
+  };
+  persist();
+  document.getElementById('editGoalModal').classList.remove('open');
+  render();
+}
+
+function deleteGoal(i){S.goals.splice(i,1);persist();render()}
+
+load();render();
+</script>
+</body>
+</html>
